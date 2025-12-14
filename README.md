@@ -1,7 +1,7 @@
 # DnD rest webapp 
 
 ## to start contributing 
-set up the environment using vscode devcontainers integration and docker installed  
+set up the environment using **vscode devcontainers** integration and **docker** installed  
 
  - ```ctrl+p``` select Reopen in container  
  - from container terminal yarn install 
