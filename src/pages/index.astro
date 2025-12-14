@@ -2,6 +2,7 @@
 import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
+import ClassSelector from '../components/ClassSelector';
 // Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
 // Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
@@ -9,4 +10,67 @@ import Nav from '../components/Nav.astro';
 <Layout>
 	<Nav title="Rest DnD"/>
 	<Welcome />
+
+	<div class="text-center mt-2">
+		<div id ="class-selector-container">
+			<ClassSelector />
+			<div id="double-class-btn-container" class="m-4">
+				<p>Double Class?</p>
+				<button class="button hover:bg-aurora-orange px-4 py-2 text-center text-polar-night-0 font-bold bg-aurora-green rounded">+</button>
+
+			</div>
+		</div>
+	</div>
+
 </Layout>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const plusContainer = document.getElementById('double-class-btn-container');
+  const button = plusContainer?.querySelector('button');
+  const container = document.getElementById('class-selector-container');
+
+  if (!plusContainer || !button || !container) return;
+
+  // keep references so we can restore the original container later
+  const originalContainerNode = plusContainer;
+  const originalParent = plusContainer.parentElement;
+  let clonedEl: Node | null = null;
+
+  // prepare undo UI (created but not attached until needed)
+  const undoContainer = document.createElement('div');
+  undoContainer.id = 'undo-container';
+  undoContainer.className = 'm-4';
+
+  const undoBtn = document.createElement('button');
+  undoBtn.textContent = '-';
+  undoBtn.className = 'button hover:bg-aurora-orange px-4 py-2 text-center text-polar-night-0 font-bold bg-aurora-red rounded';
+  undoContainer.appendChild(undoBtn);
+
+  button.addEventListener('click', () => {
+    // remove the original + button container from the DOM (we kept the node reference)
+    if (originalParent) originalParent.removeChild(originalContainerNode);
+  
+	const first = container.querySelector('#class-selector');
+	if (!first) return;
+    // clone the selector node and append it
+    clonedEl = first.cloneNode(true);
+    container.appendChild(clonedEl);
+
+    // show undo UI
+    container.appendChild(undoContainer);
+  });
+
+  undoBtn.addEventListener('click', () => {
+    // remove cloned selector if present
+    if (clonedEl && clonedEl.parentElement) {
+      clonedEl.parentElement.removeChild(clonedEl);
+      clonedEl = null;
+    }
+    // remove undo UI
+    if (undoContainer.parentElement) undoContainer.parentElement.removeChild(undoContainer);
+    // restore original + button container
+    if (originalParent) originalParent.appendChild(originalContainerNode);
+  });
+});
+</script>
